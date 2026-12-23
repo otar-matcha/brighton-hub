@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { I, Face, Cards } from './bits.jsx';
-import { F, fc, PC, num } from '../lib/logic.js';
+import { I, Face, Cards, Flag } from './bits.jsx';
+import { F, tier, PC, num } from '../lib/logic.js';
 
 const ORDER = 'GK RB CB LB DM CM AM RW LW ST'.split(' ');
 
@@ -23,22 +23,24 @@ function Status({ p }) {
   return null;
 }
 
-/** One player token: form badge, shirt or photo, name and role. */
-export function Tok({ p, r, style, photos, className = '', id }) {
+/** One player card: form rating, flag, face, name and role, like a card in a football game. */
+export function Tok({ D, p, r, style, photos, className = '', id }) {
   return (
     <button
-      className={`tok ${className}`.trim()}
+      className={`tok t-${tier(p.form)} ${className}`.trim()}
       id={id}
       data-id={p.id}
       style={style}
-      aria-label={`${p.name}, ${r}, form ${p.form ?? 'unknown'}`}
+      aria-label={`${p.name}, ${r}, ${p.nat || 'nationality unknown'}, form ${p.form ?? 'unknown'}`}
     >
-      <span className="fm" style={{ '--f': fc(p.form) }}>
-        {num(p.form)}
+      <span className="fm">{num(p.form)}</span>
+      <Flag D={D} n={p.nat} c="tf" />
+      <span className="pic">
+        <Face p={p} photos={photos} />
       </span>
-      <Face p={p} photos={photos} />
       <b>{p.short}</b>
       <small style={{ '--pc': PC(p) }}>
+        <i className="pd"></i>
         {r} <Cards p={p} />
       </small>
       <Status p={p} />
@@ -46,7 +48,7 @@ export function Tok({ p, r, style, photos, className = '', id }) {
   );
 }
 
-export default function Team({ P, S, photos, say, canUndo, onShape, onUndo, onReset, onBest, onBulk, onSwap, onMoveSlot, onDropOnSlot, onSay, onOpen }) {
+export default function Team({ D, P, S, photos, look, onLook, say, canUndo, onShape, onUndo, onReset, onBest, onBulk, onSwap, onMoveSlot, onDropOnSlot, onSay, onOpen }) {
   const pitch = useRef(null);
   const drag = useRef(null); // { id, x, y, pid, started }
   const moved = useRef(false);
@@ -138,9 +140,15 @@ export default function Team({ P, S, photos, say, canUndo, onShape, onUndo, onRe
   return (
     <section id="team" className="band" onPointerDown={onPointerDown} onClick={onClick} onDragStart={(e) => e.preventDefault()}>
       <div className="bar">
-        <h2 style={{ '--c': '#7cc4ff' }}>
-          <I n="shirt" /> Pick your team
-        </h2>
+        <h2>Pick your team</h2>
+        <div className="seg" role="group" aria-label="Faces">
+          <button aria-pressed={look === 'photo'} onClick={() => onLook('photo')}>
+            Photos
+          </button>
+          <button aria-pressed={look === 'avatar'} onClick={() => onLook('avatar')}>
+            Avatars
+          </button>
+        </div>
         <select id="shape" aria-label="Formation" value={S.f} onChange={(e) => onShape(e.target.value)}>
           {Object.keys(F).map((f) => (
             <option key={f}>{f}</option>
@@ -169,6 +177,7 @@ export default function Team({ P, S, photos, say, canUndo, onShape, onUndo, onRe
             <div id="xi">
               {S.xi.map((id, i) => (
                 <Tok
+                  D={D}
                   key={id}
                   p={P[id]}
                   r={S.at[i].r}
@@ -185,13 +194,19 @@ export default function Team({ P, S, photos, say, canUndo, onShape, onUndo, onRe
         </div>
         <div>
           <h3>Substitutes and squad</h3>
-          <p className="sm" style={{ margin: '4px 0' }}>
-            The coloured number is form out of 100. Drag a player onto another to swap them, or drag someone around the pitch to move him. Tap for his
+          <p className="sm" style={{ margin: '6px 0 10px' }}>
+            The number in the corner is form out of 100. Drag a player onto another to swap them, or drag someone around the pitch to move him. Tap for his
             history. Your team is saved in this browser.
           </p>
+          <ul className="legend" aria-label="Form tiers">
+            <li className="t-top"><span className="fm">70+</span> In form</li>
+            <li className="t-good"><span className="fm">55</span> Steady</li>
+            <li className="t-fair"><span className="fm">45</span> Patchy</li>
+            <li className="t-low"><span className="fm">&lt;45</span> Out of form</li>
+          </ul>
           <div id="bench">
             {bench.map((p) => (
-              <Tok key={p.id} p={p} r={p.pos} photos={photos} className={cls(p.id)} />
+              <Tok D={D} key={p.id} p={p} r={p.pos} photos={photos} className={cls(p.id)} />
             ))}
           </div>
         </div>
@@ -200,6 +215,7 @@ export default function Team({ P, S, photos, say, canUndo, onShape, onUndo, onRe
         P[ghost.id] &&
         createPortal(
           <Tok
+            D={D}
             id="ghost"
             p={P[ghost.id]}
             r={S.xi.includes(ghost.id) ? S.at[S.xi.indexOf(ghost.id)].r : P[ghost.id].pos}

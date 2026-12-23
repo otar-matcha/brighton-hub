@@ -1,5 +1,11 @@
 // Small presentational pieces shared across sections.
+import { createContext, useContext } from 'react';
 import { num, res, price } from '../lib/logic.js';
+import { PHOTO } from '../lib/looks.js';
+import Avatar from './Avatar.jsx';
+
+/** 'photo' shows real headshots where there is one; 'avatar' draws everyone game-style. */
+export const LookCtx = createContext('photo');
 
 /** Icon from the SVG sprite in index.html. */
 export const I = ({ n, c = '' }) => (
@@ -8,27 +14,17 @@ export const I = ({ n, c = '' }) => (
   </svg>
 );
 
-export function Shirt({ p }) {
-  const gk = p.pos === 'GK';
-  return (
-    <svg className="im" viewBox="0 0 64 64" aria-hidden="true">
-      <g clipPath="url(#tee)">
-        <rect width="64" height="64" fill={gk ? '#ffd84d' : '#fff'} />
-        {!gk && [4, 16, 28, 40, 52].map((x) => <rect key={x} x={x} width="8" height="64" fill="#0a66d0" />)}
-        <rect x="19" y="21" width="26" height="22" rx="2" fill={gk ? '#ffd84d' : '#0a4fa8'} />
-        <path d="M48 0h16v64H48Z" fill="#00235533" />
-      </g>
-      <text x="32" y="39" textAnchor="middle" fontFamily="Barlow Condensed,Arial Narrow,sans-serif" fontWeight="800" fontSize="20" fill={gk ? '#3a2b00' : '#fff'}>
-        {num(p.n)}
-      </text>
-    </svg>
-  );
+/**
+ * A face: the user's own photo first, then a bundled headshot, then a drawn avatar.
+ * In avatar mode everyone is drawn, so the squad looks like one game.
+ */
+export function Face({ p, photos }) {
+  const mode = useContext(LookCtx);
+  const src = mode === 'avatar' ? null : photos[p.id] || PHOTO[p.id];
+  return src ? <img className="im" alt="" src={src} draggable="false" /> : <Avatar p={p} />;
 }
 
-/** Player photo if the user added one, otherwise his shirt. */
-export const Face = ({ p, photos }) => (photos[p.id] ? <img className="im" alt="" src={photos[p.id]} /> : <Shirt p={p} />);
-
-export const Flag = ({ D, n }) => (D.flags[n] ? <img className="flag" alt="" src={D.flags[n]} /> : null);
+export const Flag = ({ D, n, c = 'flag' }) => (D.flags[n] ? <img className={c} alt="" title={n} src={D.flags[n]} /> : null);
 
 /** Small yellow/red card counts used on tokens. */
 export const Cards = ({ p }) =>

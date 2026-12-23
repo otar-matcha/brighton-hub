@@ -63,8 +63,10 @@ export function buildSquad(D, own) {
   return P;
 }
 
-export const fc = (v) => (v == null ? '#64748b' : v >= 70 ? '#15803d' : v >= 55 ? '#4d7c0f' : v >= 45 ? '#b45309' : '#c81e3a');
-export const PC = (p) => (p.pos === 'GK' ? '#8a5a00' : back(p) ? '#0b4ea2' : /M$/.test(p.pos) ? '#166534' : '#a11b33');
+/** Form tier: top 70+, good 55–69, fair 45–54, low below 45. */
+export const tier = (v) => (v == null ? 'none' : v >= 70 ? 'top' : v >= 55 ? 'good' : v >= 45 ? 'fair' : 'low');
+/** Position line colour: keepers amber, defenders blue, midfielders violet, forwards coral. */
+export const PC = (p) => (p.pos === 'GK' ? '#f0b429' : back(p) ? '#5b9dff' : /M$/.test(p.pos) ? '#b392ff' : '#ff7a6b');
 
 /* ---------- formations ---------- */
 export const F = {

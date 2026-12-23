@@ -50,8 +50,8 @@ function Next({ D }) {
       <Three D={D} g={n} c="odds" />
       {p && (
         <div className="prob" role="img" aria-label={`Chance: Brighton win ${Math.round(p[0])}%, draw ${Math.round(p[1])}%, lose ${Math.round(p[2])}%`}>
-          {[['Win', '#15803d'], ['Draw', '#64748b'], ['Lose', '#c81e3a']].map(([t, c], i) => (
-            <i key={t} style={{ width: p[i] + '%', background: c }}>
+          {['Win', 'Draw', 'Lose'].map((t, i) => (
+            <i key={t} className={t} style={{ width: p[i] + '%' }}>
               {t} {Math.round(p[i])}%
             </i>
           ))}
@@ -73,6 +73,7 @@ function Last({ D }) {
         <Kit t={l.h} /> {l.h} {l.hs}–{l.as} {l.a} <Kit t={l.a} />
       </b>
       <span>{l.note}</span>
+      <a href="#videos">Watch highlights</a>
     </div>
   );
 }
@@ -100,11 +101,60 @@ function Rank({ D }) {
   );
 }
 
-export default function Header({ D, status, showRefresh, busy, onRefresh }) {
+const WORD = ['Top', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
+const HERO = ['kostoulas', 'mitoma', 'hinshelwood'];
+const files = import.meta.glob('../assets/hero/*.jpg', { eager: true, query: '?url', import: 'default' });
+
+/** Headline built from the live table and the next fixture. */
+function headline(D) {
+  const i = sorted(D).findIndex((r) => r.t === US), n = nextG(D);
+  const rank = i < 0 ? 'Brighton.' : i === 0 ? 'Top of the league.' : `${WORD[i] || ord(i + 1)} in the league.`;
+  if (!n) return [rank, 'Next game to be confirmed.', ''];
+  const q = price(D, n), away = n.a === US;
+  const w = q && q.o.map((x) => 1 / x);
+  const p = w && Math.round((w[away ? 2 : 0] / (w[0] + w[1] + w[2])) * 100);
+  const when = day(n.ko, { weekday: 'long', day: 'numeric', month: 'long' });
+  return [
+    rank,
+    `${away ? n.h : n.a} ${n.live ? 'now' : 'next'}.`,
+    `${when} at ${hm(n.ko)}, ${away ? 'away' : 'at home'}.${p ? ` Brighton have a ${p}% chance of winning.` : ''}`,
+  ];
+}
+
+export default function Header({ D, P, status, showRefresh, busy, onRefresh, onOpen }) {
+  const [rank, next, text] = headline(D);
   return (
-    <header className="band">
-      <div className="top">
-        <h1>Brighton fan hub</h1>
+    <header id="top">
+      <div className="hero band">
+        <div>
+          <h1>
+            {rank} <span>{next}</span>
+          </h1>
+          <p>{text}</p>
+          <div className="cta">
+            <a className="btn" href="#team">
+              Pick your team
+            </a>
+            <a className="btn line" href="#games">
+              See all matches
+            </a>
+          </div>
+        </div>
+        <div className="tiles">
+          {HERO.filter((id) => P[id]).map((id) => (
+            <button key={id} onClick={() => onOpen(id)} aria-label={`Open ${P[id].name}`}>
+              <img alt="" src={files[`../assets/hero/${id}.jpg`]} />
+              <span>{P[id].short}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="strip band">
+        <div className="score">
+          <Next D={D} />
+          <Last D={D} />
+          <Rank D={D} />
+        </div>
         <div className="upd">
           <span id="when" role="status">
             {status}
@@ -114,33 +164,34 @@ export default function Header({ D, status, showRefresh, busy, onRefresh }) {
           </button>
         </div>
       </div>
-      <div className="score">
-        <Next D={D} />
-        <Last D={D} />
-        <Rank D={D} />
-      </div>
     </header>
   );
 }
 
 export function Nav() {
   const links = [
-    ['team', '#7cc4ff', 'shirt', 'Team'],
-    ['form', '#6ee7a0', 'trending-up', 'Form'],
-    ['table', '#ffd84d', 'trophy', 'Table'],
-    ['games', '#6ee7a0', 'pitch', 'Matches'],
-    ['news', '#7cc4ff', 'newspaper', 'News'],
-    ['coach', '#ffb27a', 'user-round', 'Coach'],
-    ['moves', '#d3b5ff', 'arrow-left-right', 'Transfers'],
-    ['ground', '#ffd84d', 'landmark', 'Stadium'],
+    ['team', 'Team'],
+    ['form', 'Form'],
+    ['table', 'Table'],
+    ['games', 'Matches'],
+  ['videos', 'Highlights'],
+    ['news', 'News'],
+    ['coach', 'Coach'],
+    ['moves', 'Transfers'],
+    ['ground', 'Stadium'],
   ];
   return (
-    <nav className="scroll" aria-label="Sections">
-      {links.map(([id, c, icon, label]) => (
-        <a key={id} href={'#' + id} style={{ '--c': c }}>
-          <I n={icon} /> {label}
-        </a>
-      ))}
+    <nav aria-label="Sections">
+      <a className="brand" href="#top">
+        Brighton fan hub
+      </a>
+      <div className="scroll">
+        {links.map(([id, label]) => (
+          <a key={id} href={'#' + id}>
+            {label}
+          </a>
+        ))}
+      </div>
     </nav>
   );
 }

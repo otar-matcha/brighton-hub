@@ -18,6 +18,7 @@ const NM = {
   'Coventry City': 'Coventry',
   'Ipswich Town': 'Ipswich',
   'AS Monaco': 'Monaco',
+  'Universitatea Craiova': 'Univ. Craiova',
 };
 const nm = (t) => NM[t] || t;
 
@@ -129,7 +130,7 @@ export function makeJobs(D, P) {
         await Promise.allSettled([J(SOC + 'all/teams/' + TID + '/schedule'), J(SOC + 'all/teams/' + TID + '/schedule?fixture=true')])
       ).filter((r) => r.status === 'fulfilled');
       if (!R.length) throw 0;
-      const near = (a, b) => a.h === b.h && a.a === b.a && Math.abs(new Date(a.ko) - new Date(b.ko)) < 864e5 * 3;
+      const near = (a, b) => a.h === b.h && a.a === b.a && a.comp === b.comp && Math.abs(new Date(a.ko) - new Date(b.ko)) < 864e5 * 3;
       const G = [...D.fixtures.games];
       for (const g of R.flatMap((r) => (r.value.events || []).map(game))) {
         if (!g) continue;
@@ -137,7 +138,7 @@ export function makeJobs(D, P) {
         if (i < 0) G.push(g);
         else if (!(fin(G[i]) && g.hs == null)) G[i] = { ...g, note: G[i].note, odds: G[i].odds, prob: G[i].prob };
       }
-      D.fixtures = { asOf: new Date().toISOString(), games: G };
+      D.fixtures = { asOf: new Date().toISOString(), games: G.filter((g, i) => !G.slice(0, i).some((o) => (o.id && o.id === g.id) || near(o, g))) };
 
       await Promise.allSettled(
         all(D)

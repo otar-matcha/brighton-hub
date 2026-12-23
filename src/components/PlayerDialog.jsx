@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { I, Face, Flag } from './bits.jsx';
 import { Timeline } from './Sections.jsx';
-import { fc, num, rate } from '../lib/logic.js';
+import { tier, num, rate } from '../lib/logic.js';
 
 function age(p) {
   if (!p.dob) return null;
@@ -28,12 +28,18 @@ export default function PlayerDialog({ id, D, P, S, photos, onClose, onSwap, onF
     body = (
       <>
         <div className="dh">
-          <Face p={p} photos={photos} />
+          <span className={`pic t-${tier(p.form)}`}>
+            <Face p={p} photos={photos} />
+            <span className="fm">{num(p.form)}</span>
+          </span>
           <div>
+            <span className="eyebrow">
+              No. {num(p.n)} · {p.pos}
+            </span>
             <h2 id="dn">{p.name}</h2>
-            <Flag D={D} n={p.nat} /> {p.nat}
-            <br />
-            Number {num(p.n)} · {p.pos}
+            <span className="nat">
+              <Flag D={D} n={p.nat} /> {p.nat || 'Nationality unknown'}
+            </span>
           </div>
           <button id="x" aria-label="Close" onClick={onClose}>
             <I n="x" />
@@ -77,7 +83,7 @@ export default function PlayerDialog({ id, D, P, S, photos, onClose, onSwap, onF
               const v = rate(p, m), x = m.p[p.id];
               return (
                 <span key={k}>
-                  <b style={{ '--f': fc(v) }}>{num(v)}</b>
+                  <b className={`fm t-${tier(v)}`}>{num(v)}</b>
                   {m.opp}
                   <br />
                   {x ? `${+x[1]} min${x[2] ? `, ${+x[2]}G` : ''}${x[3] ? `, ${+x[3]}A` : ''}` : 'Did not play'}

@@ -7,6 +7,9 @@ import Header, { Nav } from './components/Header.jsx';
 import Team from './components/Team.jsx';
 import { FormInjuries, TableMatches, News, Coach, Transfers, Ground } from './components/Sections.jsx';
 import PlayerDialog from './components/PlayerDialog.jsx';
+import Videos from './components/Videos.jsx';
+import Footer from './components/Footer.jsx';
+import { LookCtx } from './components/bits.jsx';
 
 // Inside a Claude artifact the page shows its saved data only; anywhere else
 // (GitHub Pages included) it reads ESPN's live feed.
@@ -43,6 +46,11 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [dlgId, setDlgId] = useState(null);
   const [tag, setTag] = useState('All');
+  const [look, setLook] = useState(() => (mem.get('look', 'photo') === 'avatar' ? 'avatar' : 'photo'));
+  const chooseLook = (v) => {
+    setLook(v);
+    mem.set('look', v);
+  };
 
   const P = useMemo(() => buildSquad(D, own), [D, own]);
   const base = useRef([...i0.D.squad.lastXI]);
@@ -239,11 +247,14 @@ export default function App() {
   }, [live]);
 
   return (
-    <>
-      <Header D={D} status={status} showRefresh={!art} busy={busy} onRefresh={live} />
+    <LookCtx.Provider value={look}>
       <Nav />
+      <Header D={D} P={P} onOpen={setDlgId} status={status} showRefresh={!art} busy={busy} onRefresh={live} />
       <Team
+        D={D}
         P={P}
+        look={look}
+        onLook={chooseLook}
         S={S}
         photos={photos}
         say={say}
@@ -262,8 +273,9 @@ export default function App() {
         onSay={sayNow}
         onOpen={setDlgId}
       />
-      <FormInjuries D={D} P={P} onOpen={setDlgId} />
+      <FormInjuries D={D} P={P} photos={photos} onOpen={setDlgId} />
       <TableMatches D={D} />
+      <Videos D={D} />
       <News D={D} tag={tag} onTag={setTag} />
       <Coach D={D} photos={photos} onPick={pick} />
       <Transfers D={D} />
@@ -282,6 +294,7 @@ export default function App() {
       />
       <input type="file" id="pic" accept="image/*" hidden ref={pic} onChange={onPic} />
       <input type="file" id="pics" accept="image/*" multiple hidden ref={pics} onChange={onPics} />
-    </>
+      <Footer P={P} />
+    </LookCtx.Provider>
   );
 }

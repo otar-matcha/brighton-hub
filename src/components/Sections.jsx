@@ -1,10 +1,12 @@
 // The read-mostly sections: form and injuries, table and matches, news, coach,
 // transfers and the stadium.
-import { I, Kit, Flag, Three, Res } from './bits.jsx';
-import { US, fc, num, safeUrl, all, fin, res, upcoming, day, hm, sorted, pts, gd, ord } from '../lib/logic.js';
+import { I, Kit, Face, Flag, Three, Res } from './bits.jsx';
+import { PHOTO } from '../lib/looks.js';
+import Avatar from './Avatar.jsx';
+import { US, tier, num, safeUrl, all, fin, res, upcoming, day, hm, sorted, pts, gd, ord } from '../lib/logic.js';
 
 /* ---------- form and injuries ---------- */
-export function FormInjuries({ D, P, onOpen }) {
+export function FormInjuries({ D, P, photos, onOpen }) {
   const L = Object.values(P).sort((a, b) => (b.form ?? -1) - (a.form ?? -1));
   const J = L.filter((p) => p.status).sort((a, b) => b.status.localeCompare(a.status));
   return (
@@ -16,7 +18,10 @@ export function FormInjuries({ D, P, onOpen }) {
           </h2>
           <div id="fl">
             {L.map((p) => (
-              <button key={p.id} className="fr" data-id={p.id} onClick={() => onOpen(p.id)}>
+              <button key={p.id} className={`fr t-${tier(p.form)}`} data-id={p.id} onClick={() => onOpen(p.id)}>
+                <span className="av2">
+                  <Face p={p} photos={photos} />
+                </span>
                 {D.flags[p.nat] ? <Flag D={D} n={p.nat} /> : <i></i>}
                 <span>
                   {p.short}
@@ -28,9 +33,9 @@ export function FormInjuries({ D, P, onOpen }) {
                   ) : null}
                 </span>
                 <span className="tr">
-                  <i style={{ width: `${p.form || 0}%`, '--f': fc(p.form) }}></i>
+                  <i style={{ width: `${p.form || 0}%` }}></i>
                 </span>
-                <b style={{ color: `light-dark(${fc(p.form)},#fff)` }}>{num(p.form)}</b>
+                <b className="fm">{num(p.form)}</b>
                 <span className="n">
                   {p.cards ? (
                     <>
@@ -276,19 +281,8 @@ export function Coach({ D, photos, onPick }) {
           </h2>
           <div id="boss">
             <div className="boss">
-              <button className="ph" id="cph" aria-label="Add a photo of the coach" onClick={() => onPick('coach')}>
-                {photos.coach ? (
-                  <img alt="" src={photos.coach} />
-                ) : (
-                  <svg viewBox="0 0 120 120">
-                    <rect x="30" y="20" width="60" height="80" rx="5" fill="#fff" />
-                    <rect x="38" y="30" width="44" height="60" fill="#2f9148" />
-                    <path d="M38 60h44M52 30v9h16v-9M52 90v-9h16v9" stroke="#fff" strokeWidth="2" fill="none" />
-                    <circle cx="50" cy="70" r="4" fill="#fff" />
-                    <path d="M53 67q14-4 17-18m-5 3 5-4 3 6" stroke="#fff" strokeWidth="2.5" fill="none" />
-                    <rect x="48" y="14" width="24" height="11" rx="3" fill="#a9d0f7" />
-                  </svg>
-                )}
+              <button className="ph" id="cph" aria-label="Change the photo of the coach" onClick={() => onPick('coach')}>
+                {photos.coach || PHOTO.coach ? <img alt="" src={photos.coach || PHOTO.coach} /> : <Avatar p={{ id: 'coach' }} gk={false} className="" />}
               </button>
               <div>
                 <h3 style={{ fontSize: 32 }}>{c.name}</h3>
@@ -416,28 +410,28 @@ export function Ground({ D }) {
       <svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Drawing of a stadium with two arched roofs under the South Downs">
         <defs>
           <linearGradient id="sky" x2="0" y2="1">
-            <stop stopColor="#5fb0f2" />
-            <stop offset="1" stopColor="#d5ecfc" />
+            <stop stopColor="#0c0f17" />
+            <stop offset="1" stopColor="#26324a" />
           </linearGradient>
           <pattern id="seat" width="10" height="9" patternUnits="userSpaceOnUse">
-            <rect width="10" height="9" fill="#0054b4" />
-            <rect x="2" y="2" width="6" height="4" rx="1" fill="#6fb0f5" />
+            <rect width="10" height="9" fill="#003d82" />
+            <rect x="2" y="2" width="6" height="4" rx="1" fill="#2f7fe0" />
           </pattern>
         </defs>
         <rect width="1200" height="380" fill="url(#sky)" />
-        <circle cx="960" cy="80" r="34" fill="#fff8d6" />
-        <path d="M0 210Q220 110 470 190T900 150T1200 200V380H0Z" fill="#8fc48c" />
-        <path d="M0 260Q260 180 560 240T1200 230V380H0Z" fill="#5da364" />
-        <path d="M170 330Q600 60 1030 330Z" fill="#eef5fb" />
+        <circle cx="1080" cy="70" r="22" fill="#f2efe4" /><circle cx="1088" cy="64" r="20" fill="#0f131e" />
+        <path d="M0 210Q220 110 470 190T900 150T1200 200V380H0Z" fill="#1c2230" />
+        <path d="M0 260Q260 180 560 240T1200 230V380H0Z" fill="#161a22" />
+        <path d="M170 330Q600 60 1030 330Z" fill="#d9dde4" />
         <path d="M170 330Q600 60 1030 330" fill="none" stroke="#fff" strokeWidth="12" />
-        <path d="M170 330Q600 96 1030 330Z" fill="#b9cfe4" />
+        <path d="M170 330Q600 96 1030 330Z" fill="#7d8798" />
         <path d="M215 330Q600 150 985 330Z" fill="url(#seat)" />
-        <path d="M130 345Q600 215 1070 345V380H130Z" fill="#dbe8f4" />
+        <path d="M130 345Q600 215 1070 345V380H130Z" fill="#aab2bf" />
         <path d="M130 345Q600 215 1070 345" fill="none" stroke="#fff" strokeWidth="9" />
-        <path d="M200 380V346M330 380V322M460 380V304M600 380V296M740 380V304M870 380V322M1000 380V346" stroke="#7fa3c7" strokeWidth="7" />
-        <path d="M250 330V120M950 330V120" stroke="#f4f8fc" strokeWidth="7" />
-        <path d="M225 100h50v26h-50ZM925 100h50v26h-50Z" fill="#fff" />
-        <rect y="366" width="1200" height="14" fill="#3b7d49" />
+        <path d="M200 380V346M330 380V322M460 380V304M600 380V296M740 380V304M870 380V322M1000 380V346" stroke="#3c4556" strokeWidth="7" />
+        <path d="M250 330V120M950 330V120" stroke="#5b6475" strokeWidth="6" />
+        <path d="M225 100h50v26h-50ZM925 100h50v26h-50Z" fill="#fffbe6" /><path d="M250 126 120 380h260ZM950 126 820 380h260Z" fill="#fff8d0" opacity=".06" />
+        <rect y="366" width="1200" height="14" fill="#0e1015" />
       </svg>
       <div className="band">
         <div>
@@ -445,7 +439,7 @@ export function Ground({ D }) {
           <p style={{ fontWeight: 600 }}>seats</p>
         </div>
         <div>
-          <h2 style={{ marginBottom: 8, '--c': '#ffd84d' }}>
+          <h2 style={{ marginBottom: 8 }}>
             <I n="landmark" /> Amex Stadium, Falmer
           </h2>
           <p>
